@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist completo da casa</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--muted:#637181;--line:#dce3e9;--p1:#b42318;--p2:#a15c00;--p3:#176b45;--accent:#244f75}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#18354d;color:white;padding:30px 20px}header .wrap,main{max-width:1100px;margin:auto}h1{margin:0 0 8px;font-size:clamp(25px,4vw,36px)}header p{margin:0;color:#e0eaf1;max-width:780px}
+main{padding:20px}.intro,.toolbar,.sector{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.toolbar{position:sticky;top:8px;z-index:3;box-shadow:0 4px 18px #15253612}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.controls input,.controls select{padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:white}
+.controls input{flex:1;min-width:190px}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--accent);color:white;font-weight:650;cursor:pointer}.btn.secondary{background:#e9eef2;color:#23394b}
+.progress{height:9px;background:#e8edf1;border-radius:20px;overflow:hidden;margin:12px 0 5px}.bar{height:100%;width:0;background:#25845a;transition:width .2s}
+.small{font-size:13px;color:var(--muted)}.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}.pill{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px}.p1{background:#fde8e7;color:var(--p1)}.p2{background:#fff0d7;color:var(--p2)}.p3{background:#e2f3e9;color:var(--p3)}
+.sector h2{margin:0 0 4px;font-size:21px}.sector .where{color:var(--muted);font-size:13px;margin-bottom:12px}
+.group{margin-top:16px}.group h3{font-size:15px;margin:0 0 8px;color:#31495d}
+.item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid #edf0f3}
+.item input{width:18px;height:18px;margin-top:3px;accent-color:#25845a}.item label{cursor:pointer}.item .desc{display:block;color:var(--muted);font-size:12px}.item.done label{text-decoration:line-through;color:#87919a}
+.item .status{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:#536474;white-space:nowrap}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 35px;color:var(--muted);font-size:13px}
+@media(max-width:620px){main{padding:12px}.intro,.toolbar,.sector{padding:14px}.item{grid-template-columns:22px minmax(0,1fr)}.item .status{grid-column:2;justify-content:flex-start}.toolbar{position:static}}
+@media print{body{background:white;font-size:12px}header{background:white;color:#111;padding:10px 0}header p{color:#333}main{padding:0}.toolbar,.btn{display:none!important}.sector,.intro{break-inside:avoid;border:1px solid #bbb;box-shadow:none}.item{padding:5px 0}.sector{margin-bottom:9px}footer{padding:10px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Checklist completo da casa</h1>
+<p>Lista de referência para duas pessoas. Marquem o que já têm, o que pretendem comprar e o que pode esperar. A prioridade considera uma casa começando praticamente do zero — adaptem conforme o imóvel e a rotina de vocês.</p>
+</div></header>
+<main>
+<section class="intro">
+<strong>Como usar</strong>
+<p class="small">Marque “Já temos” quando o item já estiver disponível e em boas condições. Marque “Comprar” para entrar na lista de compras. Os itens condicionais dependem do imóvel (por exemplo, se já há chuveiro, armários, box ou máquina de lavar).</p>
+<div class="legend"><span class="pill p1">P1 · Para começar</span><span class="pill p2">P2 · Importante em breve</span><span class="pill p3">P3 · Conforto / conveniência</span></div>
+</section>
+<section class="toolbar">
+<div class="controls">
+<input id="search" type="search" placeholder="Buscar item (ex.: panela, toalha, extensão)…">
+<select id="priority"><option value="all">Todas as prioridades</option><option value="1">P1 · Para começar</option><option value="2">P2 · Importante em breve</option><option value="3">P3 · Conforto / conveniência</option></select>
+<select id="sectorFilter"><option value="all">Todos os setores</option></select>
+<button class="btn secondary" onclick="window.print()">Imprimir / salvar PDF</button>
+<button class="btn" onclick="resetChecks()">Limpar marcações</button>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="small" id="count">0 itens marcados</div>
+</section>
+<div id="content"></div>
+</main>
+<footer>Observações: não comprem tudo de uma vez. Primeiro confirmem o que o imóvel já oferece e o que pode ser emprestado ou comprado usado em bom estado. Para gás, eletricidade e instalação de chuveiro, usem peças certificadas e instalação adequada. Medicamentos devem ser escolhidos conforme orientação profissional; esta lista não substitui avaliação médica.</footer>
+<script>
+const data = [
+{sector:"Cozinha",where:"Armários da cozinha, bancada e gavetas",groups:[
+["Eletrodomésticos e estrutura",[
+["Geladeira","P1","Prioridade máxima para armazenar alimentos."],["Fogão ou cooktop compatível com a instalação","P1","Verificar tipo de gás, espaço e ponto de instalação."],["Botijão de gás + carga","P1","Se o imóvel usar gás de botijão; confirmar regras do condomínio."],["Regulador e mangueira certificados","P1","Conferir validade e compatibilidade; instalação segura."],["Micro-ondas","P2","Ajuda bastante, mas dá para começar sem ele."],["Liquidificador","P2","Útil para receitas e preparo de alimentos."],["Filtro ou purificador de água","P2","Alternativa: galão/água filtrada, conforme a região."],["Air fryer","P3","Conveniência; não é essencial."],["Sanduicheira / grill","P3","Conveniência."],["Cafeteira ou chaleira elétrica","P3","Só se fizer parte da rotina."]
+]],
+["Panelas e preparo",[
+["Panela média com tampa","P1","Uso diário."],["Panela pequena com tampa","P1","Para pequenas porções."],["Panela grande","P2","Macarrão, refeições maiores e preparo em quantidade."],["Frigideira","P1","Uso diário."],["Assadeira / forma","P2","Forno e preparos assados."],["Fervedor / leiteira","P2","Para água, leite e pequenas preparações."],["Escorredor de macarrão","P1","Uso frequente."],["Tábua de corte","P1","Preferencialmente uma para começar; separar por alimentos depois."],["Faca de cozinha boa","P1","Uma faca versátil já resolve bastante."],["Faca pequena","P2","Frutas e pequenos cortes."],["Descascador","P2","Facilita o preparo."],["Ralador","P2","Útil, mas pode esperar."],["Abridor de latas","P1","Pequeno item que faz falta quando precisa."],["Abridor de garrafas / saca-rolhas","P2","Conforme hábitos."],["Tesoura de cozinha","P2","Pode ser uma tesoura doméstica exclusiva para alimentos."],["Espátula","P1","Para frigideira e preparo."],["Concha","P1","Para servir líquidos."],["Colher grande / colher de servir","P1","Para mexer e servir."],["Pegador de massa","P2","Pode ser substituído por outro utensílio no início."],["Escumadeira","P2","Útil em frituras e cozimento."],["Batedor de arame (fouet)","P3","Conveniência."],["Peneira","P2","Uso variado."],["Medidores (xícara/colher)","P3","Mais importante para quem segue receitas."]
+]],
+["Pratos, copos e armazenamento",[
+["Pratos rasos (4 a 6)","P1","Começar com um conjunto pequeno para duas pessoas e visitas."],["Pratos fundos (2 a 4)","P1","Para sopas e refeições."],["Pratos pequenos (2 a 4)","P2","Sobremesa e lanches."],["Copos (4 a 6)","P1","Uso diário."],["Canecas (2)","P1","Café, chá e bebidas."],["Talheres (4 a 6 jogos)","P1","Garfo, faca e colher."],["Colheres de chá","P2","Conveniência."],["Potes com tampa","P1","Guardar sobras e alimentos."],["Potes próprios para freezer","P2","Para congelar porções."],["Garrafa de água","P2","Para geladeira e transporte."],["Jarra","P2","Servir água e suco."],["Escorredor de louça","P1","Se não houver espaço/armário para secar louça."],["Panos de prato (3 a 5)","P1","Uso e troca frequentes."],["Descanso de panela","P2","Protege a bancada."],["Saleiro e potes de tempero","P2","Podem ser improvisados no início."],["Lixeira de cozinha com tampa","P1","Se o cesto atual não for adequado."],["Sacos de lixo","P1","Tamanho compatível com a lixeira."]
+]],
+["Limpeza da cozinha",[
+["Detergente","P1","Item de uso imediato."],["Esponjas","P1","Comprar algumas e trocar regularmente."],["Escova para louça","P2","Opcional, mas útil."],["Luva de limpeza","P2","Protege as mãos."],["Pano multiuso","P1","Para bancada e superfícies."],["Desengordurante","P2","Pode ser substituído por produto multiuso adequado."],["Limpador de forno","P3","Somente se necessário."]
+]]
+]},
+{sector:"Banheiro",where:"Box, pia, armário e área do vaso sanitário",groups:[
+["Uso diário",[
+["Toalhas de banho (2 por pessoa, idealmente)","P1","Começar com pelo menos uma por pessoa."],["Toalhas de rosto","P2","Uma ou duas já ajudam."],["Tapete de banheiro antiderrapante","P1","Evita piso molhado e escorregões."],["Papel higiênico","P1","Estoque inicial."],["Sabonete e saboneteira / dispenser","P1","Conforme preferência."],["Escova de dentes e creme dental","P1","Itens pessoais."],["Porta-escovas","P2","Evita deixar itens soltos na pia."],["Lixeira pequena","P1","Com saco adequado."],["Escova sanitária","P1","Higiene do vaso."],["Desentupidor de vaso","P1","Ajuda em um imprevisto comum."],["Cortina de box ou box instalado","P1","Conforme estrutura do banheiro."],["Suporte para shampoo / nicho","P2","Se não houver local para os produtos."],["Ganchos para toalhas","P2","Se não houver toalheiro."],["Rodo pequeno para box","P2","Ajuda a evitar acúmulo de água."],["Organizador de banheiro","P3","Conveniência."]
+]],
+["Manutenção e segurança",[
+["Chuveiro / ducha compatível","P1","Somente se o imóvel não tiver; conferir tensão e potência."],["Resistência reserva compatível","P2","Somente depois de identificar o modelo; instalação segura."],["Vedação / fita veda-rosca","P2","Pequenos reparos hidráulicos, usando corretamente."],["Tapete antiderrapante para dentro do box","P2","Se necessário e adequado ao piso."]
+]]
+]},
+{sector:"Quarto",where:"Quarto do casal, armário e criados-mudos",groups:[
+["Cama e organização",[
+["Colchão convencional adequado à cama","P1","Confirmar se a cama já tem colchão; colchão inflável não substitui o uso diário."],["Travesseiros (2)","P1","Um por pessoa, no mínimo."],["Fronhas extras","P1","Para troca e lavagem."],["Lençóis extras","P1","Pelo menos um jogo reserva."],["Edredom / cobertor adequado","P1","Vocês já têm cobertores; verificar se são suficientes."],["Protetor de colchão","P2","Ajuda a conservar o colchão."],["Cabides","P1","Para organizar roupas."],["Cesto de roupa suja","P1","Pode ficar no banheiro ou lavanderia."],["Cortina / persiana","P2","Se houver janela sem privacidade ou excesso de luz."],["Criado-mudo / mesinha lateral","P3","Conveniência."],["Abajur / luminária","P3","Vocês já têm lâmpada inteligente; verificar necessidade de luminária."],["Espelho de corpo inteiro","P2","Útil para se arrumar."],["Organizadores de gaveta","P3","Conveniência."]
+]]
+]},
+{sector:"Lavanderia e área de serviço",where:"Próximo à máquina de lavar, tanque ou área externa",groups:[
+["Lavagem e secagem",[
+["Máquina de lavar roupas","P1","Muito importante; pode ser adiada se houver lavanderia compartilhada ou alternativa viável."],["Varal de chão ou parede","P1","Essencial para secar roupas se não houver secadora."],["Pregadores","P1","Se usar varal."],["Cesto de roupa suja","P1","Pode ser o mesmo listado para o quarto."],["Sabão para roupas","P1","Líquido ou em pó."],["Tira-manchas","P2","Conforme necessidade."],["Amaciante","P3","Opcional."],["Bacia","P2","Para deixar roupas de molho e pequenas tarefas."],["Balde","P1","Limpeza e tarefas domésticas."],["Tanque","P1","Verificar se o imóvel já possui."],["Secadora de roupas","P3","Conveniência; depende do espaço e orçamento."],["Ferro de passar","P2","Conforme roupas e rotina."],["Tábua de passar","P3","Só se realmente passarem roupas."],["Cabides para secagem","P2","Úteis para peças específicas."]
+]],
+["Limpeza da área",[
+["Vassoura","P1","Uma para áreas internas."],["Rodo","P1","Para puxar água."],["Pá de lixo","P1","Para recolher sujeira."],["Mop / esfregão","P2","Pode substituir pano de chão tradicional."],["Panos de chão","P1","Ter alguns para revezar."],["Escova de limpeza","P2","Para cantos e sujeira pesada."],["Luvas de borracha","P2","Para limpeza."],["Sacos resistentes","P2","Para descarte e sujeira pesada."]
+]]
+]},
+{sector:"Sala e convivência",where:"Sala, espaço de refeições e circulação",groups:[
+["Móveis e conforto",[
+["Mesa para refeições","P1","Se não houver bancada ou outro local adequado."],["Cadeiras para refeições (2)","P1","As cadeiras gamer não são ideais para refeições."],["Sofá","P3","Pode esperar; não é indispensável para começar."],["Cortinas","P2","Privacidade e controle de luz, se necessário."],["Luminária / lâmpadas","P1","Garantir iluminação em todos os cômodos."],["Tapete","P3","Conforto e decoração."],["Suporte de TV","P2","Se a TV não puder ficar apoiada com segurança."],["Filtro de linha adequado para eletrônicos","P1","Usar produto certificado e compatível com a carga; não sobrecarregar."],["Extensão elétrica certificada","P2","Somente quando necessária; evitar ligações em cascata."]
+]]
+]},
+{sector:"Limpeza geral e produtos",where:"Armário de limpeza, lavanderia ou despensa — guardar produtos fora do alcance de crianças e animais",groups:[
+["Equipamentos e consumíveis",[
+["Vassoura, rodo e pá","P1","Itens básicos; não duplicar se já comprados na lavanderia."],["Balde e panos de chão","P1","Uso frequente."],["Desinfetante","P1","Limpeza de pisos e superfícies conforme rótulo."],["Água sanitária","P2","Usar conforme rótulo; nunca misturar com outros produtos."],["Limpador multiuso","P1","Para superfícies compatíveis."],["Álcool 70%","P2","Para usos apropriados; não usar perto de chama."],["Sacos de lixo de tamanhos variados","P1","Ter tamanhos adequados às lixeiras."],["Panos de microfibra","P2","Para móveis e superfícies."],["Escova para vaso sanitário","P1","Pode estar na seção banheiro; contar uma vez."],["Desentupidor de pia","P2","Para pequenos entupimentos."],["Inseticida apropriado","P2","Somente se necessário; seguir rótulo e manter longe de alimentos e animais."],["Repelente de insetos","P2","Conforme necessidade."],["Tela mosquiteira","P3","Se houver muitos insetos."]
+]]
+]},
+{sector:"Ferramentas, manutenção e segurança",where:"Caixa de ferramentas ou armário fechado e seco",groups:[
+["Ferramentas básicas",[
+["Chaves de fenda e Phillips manuais","P1","Complementam as parafusadeiras."],["Jogo de bits e brocas","P2","Verificar se as parafusadeiras já têm acessórios."],["Trena","P1","Medir móveis, paredes e espaços."],["Nível pequeno","P2","Para instalar prateleiras e quadros."],["Estilete","P1","Cortes e abertura de embalagens, com cuidado."],["Fita métrica / régua","P3","Pode ser substituída pela trena."],["Fita veda-rosca","P2","Pequenos ajustes hidráulicos."],["Fita isolante","Já temos","Você informou que já possui."],["Alicate universal","Já temos","Você informou que possui alicate; conferir se é universal."],["Martelo","Já temos","Você informou que já possui."],["Parafusadeiras","Já temos","Você informou que possui duas."],["Buchas e parafusos variados","P2","Comprar conforme parede e instalação, não um kit aleatório."],["Abraçadeiras plásticas (enforca-gato)","P2","Organização e fixações leves."],["Lanterna","P1","Para falta de energia e locais escuros."],["Pilhas / bateria carregada","P2","Compatíveis com os equipamentos."],["Escada doméstica dobrável","P2","Para lâmpadas e locais altos; usar com segurança."]
+]],
+["Emergência e proteção",[
+["Kit de primeiros socorros","P1","Curativos, gaze, esparadrapo e luvas descartáveis."],["Termômetro","P2","Útil em situações de febre."],["Lanterna recarregável","P1","Pode cumprir a função da lanterna acima."],["Extintor adequado ao risco e permitido no imóvel","P2","Verificar exigências locais e do condomínio; não improvisar."],["Detector de fumaça","P2","Verificar regras e tipo adequado."],["Detector de gás/monóxido de carbono","P2","Conforme tipo de instalação e orientação técnica."],["Cópias de chaves","P1","Deixar com pessoa de confiança, se fizer sentido."],["Números de emergência e contatos úteis","P1","Deixar acessíveis."],["Apólice / contatos do seguro residencial","P3","Se contratarem seguro."],["Pequena reserva de dinheiro","P2","Para emergências domésticas."]
+]]
+]},
+{sector:"Quarto de trabalho / escritório",where:"Escrivaninha e área do computador",groups:[
+["Trabalho e eletrônicos",[
+["Filtro de linha com proteção e certificação","P1","Para computador e eletrônicos; dimensionar corretamente."],["Roteador Wi-Fi","P1","Se não vier instalado ou fornecido pela operadora."],["Internet contratada","P1","Conforme necessidade de trabalho e estudo."],["Luminária de mesa","P2","Ajuda na iluminação de trabalho."],["Organizador de cabos","P3","Conveniência."],["Cabo HDMI reserva","P2","Compatível com os equipamentos."],["Carregadores extras","P2","Conferir padrões dos celulares."],["Papel, canetas e material básico","P2","Conforme estudo e trabalho."],["Pasta para documentos importantes","P1","Guardar contratos, comprovantes e manuais."],["Cadeira ergonômica adicional","P3","Vocês já têm duas cadeiras; avaliar conforto real."]
+]]
+]},
+{sector:"Entrada e organização",where:"Próximo à porta de entrada ou em armário de apoio",groups:[
+["Organização do dia a dia",[
+["Capacho","P2","Reduz sujeira que entra em casa."],["Chaveiro / gancho para chaves","P2","Evita perder chaves."],["Sapateira","P3","Conveniência."],["Cabideiro","P3","Para bolsas, casacos e mochilas."],["Organizadores / caixas","P2","Comprar conforme o que realmente precisar guardar."],["Cesto para recicláveis","P3","Conforme coleta seletiva disponível."],["Pasta para contratos e documentos","P1","Pode ficar no escritório; não duplicar."],["Kit básico de costura","P2","Agulha, linha, botões e tesoura pequena."],["Guarda-chuva","P2","Útil para deslocamentos."]
+]]
+]},
+{sector:"Despensa e alimentação",where:"Armário seco, ventilado e longe de produtos de limpeza",groups:[
+["Estoque inicial",[
+["Arroz, feijão, macarrão e alimentos básicos","P1","Montar conforme o que vocês realmente comem."],["Óleo, sal, açúcar e temperos básicos","P1","Comprar em quantidades pequenas no início."],["Café / chá","P2","Conforme hábitos."],["Alimentos não perecíveis de reserva","P2","Pequeno estoque para imprevistos."],["Potes herméticos","P2","Protegem alimentos de umidade e insetos."],["Prendedores para embalagens","P2","Podem ser substituídos por potes."],["Abridor de vinho","P3","Somente se fizer sentido para vocês."]
+]]
+]}
+];
+const existing = new Set(["Fita isolante","Alicate universal","Martelo","Parafusadeiras"]);
+const content=document.getElementById('content');
+const sectorFilter=document.getElementById('sectorFilter');
+data.forEach((s,i)=>{const o=document.createElement('option');o.value=s.sector;o.textContent=s.sector;sectorFilter.appendChild(o)});
+function render(){
+ const q=document.getElementById('search').value.toLowerCase(), p=document.getElementById('priority').value, sf=sectorFilter.value;
+ content.innerHTML='';
+ data.forEach((s,si)=>{
+  if(sf!=='all'&&sf!==s.sector)return;
+  const sec=document.createElement('section');sec.className='sector';
+  let has=false;let inner=`<h2>${s.sector}</h2><div class="where">Onde guardar/localizar: ${s.where}</div>`;
+  s.groups.forEach((g,gi)=>{
+   let rows='';
+   g[1].forEach((it,ii)=>{
+    const [name,pri,desc]=it;const key=`${si}-${gi}-${ii}`;
+    if(q&&!(`${name} ${desc} ${s.sector}`.toLowerCase().includes(q)))return;
+    if(p!=='all'&&pri!=='P'+p)return;
+    has=true;
+    const status=existing.has(name)?'Já informado como existente':(pri==='P1'?'Essencial para início':pri==='P2'?'Planejar em breve':'Pode esperar');
+    rows+=`<div class="item" id="row-${key}"><input type="checkbox" id="have-${key}" aria-label="Já temos: ${name}" onchange="mark(this,'${key}','have')"><label for="have-${key}"><strong>${name}</strong><span class="desc">${desc}</span></label><div class="status"><span class="pill ${pri==='P1'?'p1':pri==='P2'?'p2':'p3'}">${pri}</span><label class="tag" for="buy-${key}"><input style="width:auto;height:auto;margin:0" type="checkbox" id="buy-${key}" onchange="mark(this,'${key}','buy')"> Comprar</label><span class="tag">${status}</span></div></div>`;
+   });
+   if(rows)inner+=`<div class="group"><h3>${g[0]}</h3>${rows}</div>`;
+  });
+  if(has){sec.innerHTML=inner;content.appendChild(sec)}
+ });
+ updateCount();
+}
+function mark(el,key,type){
+ const other=document.getElementById((type==='have'?'buy-':'have-')+key);
+ if(el.checked&&other)other.checked=false;
+ const row=document.getElementById('row-'+key);
+ if(row)row.classList.toggle('done',document.getElementById('have-'+key)?.checked);
+ updateCount();
+}
+function updateCount(){
+ const all=[...document.querySelectorAll('.item input[type=checkbox]')];
+ const done=all.filter(x=>x.checked).length/2;
+ document.getElementById('count').textContent=`${done} de ${all.length/2} itens marcados (já temos ou comprar)`;
+ document.getElementById('bar').style.width=(all.length?done/(all.length/2)*100:0)+'%';
+}
+function resetChecks(){document.querySelectorAll('.item input[type=checkbox]').forEach(x=>x.checked=false);document.querySelectorAll('.item').forEach(x=>x.classList.remove('done'));updateCount()}
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('priority').addEventListener('change',render);
+sectorFilter.addEventListener('change',render);
+render();
+</script>
+</body></html>
